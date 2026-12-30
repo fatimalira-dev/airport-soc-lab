@@ -1,23 +1,55 @@
-# Airport SOC Lab — Threat Detection
+# Airport SOC Lab | Security Monitoring & Threat Detection
 
-A simulated airport security operations center using Windows 11, Kali Linux, Sysmon and Splunk. This is an isolated educational lab, not a production airport system.
+[![Lab validation](https://github.com/fatimalira-dev/airport-soc-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/fatimalira-dev/airport-soc-lab/actions/workflows/ci.yml)
 
-## Workflow
-Windows endpoint telemetry → Sysmon / Windows Security logs → Splunk → detection searches → dashboard and incident review.
+An educational security operations center (SOC) lab modeled on airport workstation monitoring. It demonstrates how endpoint logs become actionable security investigations. No production airport systems or passenger data are involved.
 
-## Lab scope
-- Investigate failed authentication (Windows Security Event ID 4625).
-- Review PowerShell process activity and suspicious enumeration.
-- Monitor simulated network reconnaissance and firewall events.
-- Document findings and corrective actions.
+## Architecture
 
-## Reproduce locally
-1. Prepare isolated Windows 11 and Kali Linux virtual machines.
-2. Install Sysmon and configure Windows event collection in Splunk.
-3. Confirm event ingestion before enabling detection searches.
-4. Use synthetic events to validate detections and record results.
+```mermaid
+flowchart LR
+ A[Windows 11 lab] --> B[Sysmon and Security logs]
+ B --> C[Splunk Enterprise]
+ D[Synthetic CSV fixture] --> C
+ C --> E[Detection searches]
+ E --> F[Monitoring dashboard]
+ F --> G[Incident review]
+```
 
-## Validation and documentation
-Existing lab screenshots are pending privacy review before upload. The portfolio target is six or more validated detections and review of 100 or more simulated firewall events; supporting artifacts must be checked before these figures are presented as verified results.
+## Original lab findings
 
-No real passenger, employee, credential or production airport data belongs in this repository.
+The original lab photographs document two suspicious PowerShell events and three failed login attempts (Windows Event ID 4625). An enumeration alert was configured, but the evidence does not show a fired alert. These indicators warrant investigation rather than proving compromise.
+
+[Original evidence and explanations](docs/screenshots.md) | [Incident reviews](docs/incident-reports.md)
+
+## Reproducible synthetic extension
+
+| Detection | Expected fixture result |
+| --- | --- |
+| Failed authentication | 8 events |
+| Repeated authentication failures | 1 account/host group |
+| PowerShell process activity | 1 event |
+| After-shift badge activity | 1 event |
+| Port scan indicator | 120 distinct ports |
+| Blocked firewall activity | 120 events |
+
+The fixture contains 130 records in total. These are synthetic events, not additional historical lab observations.
+
+## Run the lab
+
+1. Generate the fixture with `pwsh -File scripts/New-SyntheticEvents.ps1`.
+2. Import the CSV into Splunk index `airport_lab` with CSV field extraction.
+3. Run the searches individually using the All time range.
+4. Import the dashboard XML into a Classic dashboard.
+
+[Detailed setup](docs/setup.md) | [Detection searches](splunk/detections.spl) | [Dashboard XML](splunk/dashboard.xml)
+
+## Testing
+
+[GitHub Actions run #3](https://github.com/fatimalira-dev/airport-soc-lab/actions/runs/52700918352) completed successfully. The workflow executes the PowerShell generator, checks the total and four event counts, parses dashboard XML and checks six panels. Live execution of the new SPL searches and rendering of the new dashboard in Splunk remain unverified.
+
+## Skills demonstrated
+
+SIEM monitoring, Windows event analysis, Sysmon, SPL, PowerShell, incident documentation and automated validation.
+
+This repository is an educational portfolio project. The historical lab and synthetic extension are deliberately distinguished.
