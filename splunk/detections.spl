@@ -1,0 +1,13 @@
+# Run each search separately after importing synthetic CSV into index=airport_lab.
+# Failed authentication
+index=airport_lab event_id=4625 | stats count by user, host
+# Repeated authentication failures
+index=airport_lab event_id=4625 | stats count by user, host | where count>=5
+# PowerShell process activity
+index=airport_lab event_type=process process=powershell.exe | table _time host user command
+# After-shift badge activity
+index=airport_lab event_type=badge after_shift=true | table _time user host
+# Port scan indicator
+index=airport_lab event_type=firewall | stats dc(dest_port) as ports by src_ip | where ports>=10
+# Blocked firewall activity
+index=airport_lab event_type=firewall action=blocked | stats count by src_ip
