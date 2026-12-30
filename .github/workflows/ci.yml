@@ -1,0 +1,25 @@
+name: Lab validation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and validate fixture
+        shell: pwsh
+        run: |
+          ./scripts/New-SyntheticEvents.ps1
+          $rows = @(Import-Csv airport-events.csv)
+          if ($rows.Count -ne 130) { throw "Unexpected total" }
+          if (@($rows | Where-Object action -eq blocked).Count -ne 120) { throw "Firewall count" }
+          if (@($rows | Where-Object event_id -eq 4625).Count -ne 8) { throw "Login count" }
+          if (@($rows | Where-Object process -eq powershell.exe).Count -ne 1) { throw "Process count" }
+          if (@($rows | Where-Object after_shift -eq true).Count -ne 1) { throw "Badge count" }
+          [xml]$dashboard = Get-Content splunk/dashboard.xml -Raw
+          if ($dashboard.SelectNodes('//panel').Count -ne 6) { throw "Panel count" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-events
+          path: airport-events.csv
