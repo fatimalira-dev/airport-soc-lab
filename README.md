@@ -20,6 +20,10 @@ flowchart LR
 
 The original lab photographs document two suspicious PowerShell events and three failed login attempts (Windows Event ID 4625). An enumeration alert was configured, but the evidence does not show a fired alert. These indicators warrant investigation rather than proving compromise.
 
+![Original Splunk dashboard showing two suspicious PowerShell events and three failed login attempts](airport-dashboard-clear.png)
+
+*Original lab photograph, cropped for readability and privacy.*
+
 [Original evidence and explanations](docs/screenshots.md) | [Incident reviews](docs/incident-reports.md)
 
 ## Reproducible synthetic extension
