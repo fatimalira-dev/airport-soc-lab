@@ -1,2 +1,5 @@
-# Historical lab screenshots
-The original eight-page lab PDF documents Splunk ingestion, PowerShell investigation, an alert configuration, and failed-login analysis. A sanitized dashboard crop is prepared separately for manual image upload. Do not upload the original PDF because it contains account and workstation identifiers.
+# Historical lab evidence
+
+![Sanitized historical dashboard](../screenshots/dashboard.jpg)
+
+Original PDF page 5, cropped, redacted and resized. Shows two PowerShell events from the historical lab, not the new synthetic fixture. Original PDF withheld to protect identifiers.
