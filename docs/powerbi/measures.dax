@@ -57,7 +57,7 @@ COUNTROWS(
             FILTER(AirportEvents, AirportEvents[event_id] = 4625),
             AirportEvents[user],
             AirportEvents[host],
-            "FailureCount", COUNTROWS(AirportEvents)
+            "FailureCount", CALCULATE(COUNTROWS(AirportEvents))
         ),
         [FailureCount] >= 5
     )
