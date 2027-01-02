@@ -39,6 +39,12 @@ The original lab photographs document two suspicious PowerShell events and three
 
 The fixture contains 130 records in total. These are synthetic events, not additional historical lab observations.
 
+## SOC metrics and KPIs
+
+The synthetic extension includes KPI definitions and Splunk searches for event volume, authentication failure rate, firewall block rate, distinct destination ports and security indicators. Expected fixture values and measurement limitations are documented in [SOC Metrics & KPIs](docs/kpis.md); these are not production SOC performance metrics and remain pending live Splunk validation.
+
+[Dedicated KPI searches](splunk/kpi-searches.spl)
+
 ## Run the lab
 
 1. Generate the fixture with `pwsh -File scripts/New-SyntheticEvents.ps1`.
