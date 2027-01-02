@@ -45,6 +45,10 @@ The synthetic extension includes KPI definitions and Splunk searches for event v
 
 [Dedicated KPI searches](splunk/kpi-searches.spl)
 
+## Power BI reporting layer
+
+A Power BI build guide, DAX KPI measures, Power Query import template and report theme are provided in [docs/powerbi](docs/powerbi/README.md). These assets use the same 130-row synthetic CSV fixture. A native PBIX report and screenshot are not yet included; build and validate the report in Power BI Desktop before claiming a completed dashboard.
+
 ## Run the lab
 
 1. Generate the fixture with `pwsh -File scripts/New-SyntheticEvents.ps1`.
