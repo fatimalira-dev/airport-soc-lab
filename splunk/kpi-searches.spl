@@ -1,0 +1,21 @@
+# SOC KPI searches
+# Run each search separately against the synthetic fixture.
+# Definitions, expected values and limitations: docs/kpis.md
+
+# Total indexed events
+index=airport_lab | stats count as total_events
+
+# Authentication failure rate
+index=airport_lab event_type=authentication | eval failed=if(event_id=4625 OR action="failed",1,0) | stats count as authentication_events sum(failed) as failed_events | eval failure_rate_pct=round((failed_events/authentication_events)*100,2)
+
+# Firewall block rate
+index=airport_lab event_type=firewall | eval blocked=if(action="blocked",1,0) | stats count as firewall_events sum(blocked) as blocked_events | eval block_rate_pct=round((blocked_events/firewall_events)*100,2)
+
+# Event volume by category
+index=airport_lab | stats count as event_count by event_type | sort - event_count
+
+# Distinct destination ports
+index=airport_lab event_type=firewall | stats dc(dest_port) as distinct_destination_ports by src_ip
+
+# Security indicators by category
+index=airport_lab | eval indicator=case(event_type="authentication" AND event_id=4625,"Failed authentication",event_type="process" AND process="powershell.exe","PowerShell process",event_type="badge" AND after_shift="true","After-shift badge",true(),null()) | where isnotnull(indicator) | stats count as events by indicator
