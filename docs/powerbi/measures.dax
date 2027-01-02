@@ -1,0 +1,64 @@
+// Power BI measures for the Airport SOC Lab synthetic fixture.
+// Import data/airport-events.csv as a table named AirportEvents.
+// These are fixture KPIs, not production SOC performance measures.
+
+Total Events = COUNTROWS(AirportEvents)
+
+Authentication Events =
+CALCULATE(COUNTROWS(AirportEvents), AirportEvents[event_type] = "authentication")
+
+Failed Logins =
+CALCULATE(
+    COUNTROWS(AirportEvents),
+    AirportEvents[event_type] = "authentication",
+    AirportEvents[event_id] = 4625
+)
+
+Authentication Failure Rate =
+DIVIDE([Failed Logins], [Authentication Events], 0)
+
+Firewall Events =
+CALCULATE(COUNTROWS(AirportEvents), AirportEvents[event_type] = "firewall")
+
+Blocked Firewall Events =
+CALCULATE(
+    COUNTROWS(AirportEvents),
+    AirportEvents[event_type] = "firewall",
+    AirportEvents[action] = "blocked"
+)
+
+Firewall Block Rate =
+DIVIDE([Blocked Firewall Events], [Firewall Events], 0)
+
+Distinct Destination Ports =
+CALCULATE(
+    DISTINCTCOUNT(AirportEvents[dest_port]),
+    AirportEvents[event_type] = "firewall"
+)
+
+PowerShell Events =
+CALCULATE(
+    COUNTROWS(AirportEvents),
+    AirportEvents[event_type] = "process",
+    AirportEvents[process] = "powershell.exe"
+)
+
+After-Shift Badge Events =
+CALCULATE(
+    COUNTROWS(AirportEvents),
+    AirportEvents[event_type] = "badge",
+    AirportEvents[after_shift] = "true"
+)
+
+Repeated Authentication Groups =
+COUNTROWS(
+    FILTER(
+        SUMMARIZE(
+            FILTER(AirportEvents, AirportEvents[event_id] = 4625),
+            AirportEvents[user],
+            AirportEvents[host],
+            "FailureCount", COUNTROWS(AirportEvents)
+        ),
+        [FailureCount] >= 5
+    )
+)
